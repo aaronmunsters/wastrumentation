@@ -136,7 +136,7 @@ impl From<&i32> for WasmType {
             TYPE_F32 => Self::F32,
             TYPE_I64 => Self::I64,
             TYPE_F64 => Self::F64,
-            _ => panic!(),
+            _ => core::panic!(),
         }
     }
 }
@@ -244,28 +244,28 @@ impl WasmValue {
     pub fn as_i32(&self) -> i32 {
         match self {
             Self::I32(v) => *v,
-            _ => panic!("Attempt to convert {self:?} to i32"),
+            _ => core::panic!("Attempt to convert {self:?} to i32"),
         }
     }
 
     pub fn as_f32(&self) -> f32 {
         match self {
             Self::F32(v) => *v,
-            _ => panic!("Attempt to convert {self:?} to f32"),
+            _ => core::panic!("Attempt to convert {self:?} to f32"),
         }
     }
 
     pub fn as_i64(&self) -> i64 {
         match self {
             Self::I64(v) => *v,
-            _ => panic!("Attempt to convert {self:?} to i64"),
+            _ => core::panic!("Attempt to convert {self:?} to i64"),
         }
     }
 
     pub fn as_f64(&self) -> f64 {
         match self {
             Self::F64(v) => *v,
-            _ => panic!("Attempt to convert {self:?} to f64"),
+            _ => core::panic!("Attempt to convert {self:?} to f64"),
         }
     }
 
@@ -308,8 +308,8 @@ impl WasmValue {
         .map(|v| format!("{v}"))
         .collect::<Vec<String>>()
         .join(", ");
-        let _ = format!("{type_:?}[{bytes}]", type_ = self.type_());
-        format!("{self:?}")
+        let _ = std::format!("{type_:?}[{bytes}]", type_ = self.type_());
+        std::format!("{self:?}")
     }
 
     #[must_use]
@@ -396,10 +396,10 @@ impl RuntimeValues {
 
     fn check_bounds(&self, count: i32, index: i32) {
         if index < 0 {
-            panic!()
+            core::panic!()
         };
         if index >= count {
-            panic!()
+            core::panic!()
         };
     }
 
@@ -558,7 +558,6 @@ where
 }
 
 generate_wrapper!(FunctionIndex          wrapping i32 accessed-using .value());
-generate_wrapper!(FunctionTableIndex     wrapping i32 accessed-using .value());
 generate_wrapper!(FunctionTable          wrapping i32 accessed-using .value());
 generate_wrapper!(PathContinuation       wrapping i32 accessed-using .value());
 generate_wrapper!(IfThenElseInputCount   wrapping i32 accessed-using .value());
@@ -577,6 +576,8 @@ generate_wrapper!(BlockInputCount        wrapping i32 accessed-using .value());
 generate_wrapper!(LoopArity              wrapping i32 accessed-using .value());
 generate_wrapper!(LoopInputCount         wrapping i32 accessed-using .value());
 generate_wrapper!(GlobalIndex            wrapping i64 accessed-using .value());
+generate_wrapper!(TableIndex             wrapping i32 accessed-using .value());
+generate_wrapper!(ElementIndex           wrapping i32 accessed-using .value());
 
 impl SerializedContinuation for PathContinuation {
     fn low_level_continuation(&self) -> &i32 {
@@ -652,7 +653,7 @@ macro_rules! advice {
     };
     (call_indirect pre
         (
-            $func_table_index_ident: ident: FunctionTableIndex,
+            $func_table_index_ident: ident: TableIndex,
             $func_table_ident: ident: FunctionTable,
             $location_ident: ident: Location $(,)?
         ) $body:block
@@ -665,10 +666,10 @@ macro_rules! advice {
             funct_index: i64,
             instr_index: i64,
         ) -> i32 {
-            let $func_table_index_ident = FunctionTableIndex(function_table_index);
+            let $func_table_index_ident = TableIndex(function_table_index);
             let $func_table_ident = FunctionTable(function_table);
             let $location_ident = Location::new(funct_index, instr_index);
-            let FunctionTableIndex(final_index) = $body;
+            let TableIndex(final_index) = $body;
             final_index
         }
     };
@@ -931,7 +932,7 @@ macro_rules! advice {
             let location = Location::new(funct_index, instr_index);
             let outcome = $generic_unary_trap(operator, operand, location);
             let WasmValue::$outcome_type_wasm_value(outcome) = outcome else {
-                panic!(concat!("Attempted to convert {:?} to ", stringify!($outcome_type_wasm_value)), outcome);
+                core::panic!(concat!("Attempted to convert {:?} to ", stringify!($outcome_type_wasm_value)), outcome);
             };
             outcome
         }
@@ -990,7 +991,7 @@ macro_rules! advice {
             let location = Location::new(funct_index, instr_index);
             let outcome = $generic_binary_trap(operator, l_op, r_op, location);
             let WasmValue::$outcome_type_wasm_value(outcome) = outcome else {
-                panic!(concat!("Attempted to convert {:?} to ", stringify!($outcome_type_wasm_value)), outcome);
+                core::panic!(concat!("Attempted to convert {:?} to ", stringify!($outcome_type_wasm_value)), outcome);
             };
             outcome
         }
@@ -1057,7 +1058,7 @@ macro_rules! advice {
             let location = Location::new(funct_index, instr_index);
             let outcome = $generic_const_trap(const_, location);
             let WasmValue::$const_type_wasm_value(outcome) = outcome else {
-                panic!(concat!("Attempted to convert {:?} to ", stringify!($const_type_wasm_value)), outcome);
+                core::panic!(concat!("Attempted to convert {:?} to ", stringify!($const_type_wasm_value)), outcome);
             };
             outcome
         }
@@ -1116,7 +1117,7 @@ macro_rules! advice {
             let location = Location::new(funct_index, instr_index);
             let outcome = $generic_local_trap(operand, index, local_op, location);
             let WasmValue::$value_type_wasm_value(outcome) = outcome else {
-                panic!(concat!("Attempted to convert {:?} to ", stringify!($value_type_wasm_value)), outcome);
+                core::panic!(concat!("Attempted to convert {:?} to ", stringify!($value_type_wasm_value)), outcome);
             };
             outcome
         }
@@ -1170,7 +1171,7 @@ macro_rules! advice {
             let location = Location::new(funct_index, instr_index);
             let outcome = $generic_global_trap(operand, index, global_op, location);
             let WasmValue::$value_type_wasm_value(outcome) = outcome else {
-                panic!(concat!("Attempted to convert {:?} to ", stringify!($value_type_wasm_value)), outcome);
+                core::panic!(concat!("Attempted to convert {:?} to ", stringify!($value_type_wasm_value)), outcome);
             };
             outcome
         }
@@ -1221,7 +1222,7 @@ macro_rules! advice {
             let location = Location::new(funct_index, instr_index);
             let outcome = $generic_load_trap(load_index, offset, operation, location);
             let WasmValue::$load_type_wasm_value(outcome) = outcome else {
-                panic!(concat!("Attempted to convert {:?} to ", stringify!($value_type_wasm_value)), outcome);
+                core::panic!(concat!("Attempted to convert {:?} to ", stringify!($value_type_wasm_value)), outcome);
             };
             outcome
         }
@@ -1428,6 +1429,285 @@ macro_rules! advice {
             $body
         }
     };
+    /////////////////////
+    // REFERENCE TYPES //
+    /////////////////////
+    (ref_func (
+        $func_index: ident: WasmValue,
+        $location_ident: ident: Location $(,)?
+    ) $body:block) => {
+        #[no_mangle]
+        extern "C" fn trap_ref_func(
+            func_index: i32,
+            funct_index: i64,
+            instr_index: i64,
+        ) {
+            let $func_index = WasmValue::I32(func_index);
+            let $location_ident = Location::new(funct_index, instr_index);
+            $body;
+        }
+    };
+    (ref_null (
+        $location_ident: ident: Location $(,)?
+    ) $body:block) => {
+        #[no_mangle]
+        extern "C" fn trap_ref_null(
+            funct_index: i64,
+            instr_index: i64,
+        ) {
+            let $location_ident = Location::new(funct_index, instr_index);
+            $body;
+        }
+    };
+    (ref_is_null (
+        $res: ident: WasmValue,
+        $location_ident: ident: Location $(,)?
+    ) $body:block) => {
+        #[no_mangle]
+        extern "C" fn trap_ref_is_null(
+            res: i32,
+            funct_index: i64,
+            instr_index: i64,
+        ) -> i32 {
+            let $res = WasmValue::I32(res);
+            let $location_ident = Location::new(funct_index, instr_index);
+            let new_res: WasmValue = $body;
+            new_res.as_i32()
+        }
+    };
+    ////////////
+    // TABLES //
+    ////////////
+    (table_get (
+        $element_index: ident: ElementIndex,
+        $table_index: ident: TableIndex,
+        $location_ident: ident: Location $(,)?
+    ) $body:block) => {
+        #[no_mangle]
+        extern "C" fn trap_table_get(
+            element_index: i32,
+            table_index: i32,
+            funct_index: i64,
+            instr_index: i64,
+        ) -> i32 {
+            let $table_index = TableIndex(table_index);
+            let $element_index = ElementIndex(element_index);
+            let $location_ident = Location::new(funct_index, instr_index);
+            let new_element_index: ElementIndex = $body;
+            new_element_index.value()
+        }
+    };
+    (table_set (
+        $element_index: ident: ElementIndex,
+        $table_index: ident: TableIndex,
+        $location_ident: ident: Location $(,)?
+    ) $body:block) => {
+        #[no_mangle]
+        extern "C" fn trap_table_set(
+            element_index: i32,
+            table_index: i32,
+            funct_index: i64,
+            instr_index: i64,
+        ) -> i32 {
+            let $table_index = TableIndex(table_index);
+            let $element_index = ElementIndex(element_index);
+            let $location_ident = Location::new(funct_index, instr_index);
+            let new_element_index: ElementIndex = $body;
+            new_element_index.value()
+        }
+    };
+    (table_size (
+        $table_size: ident: WasmValue,
+        $table_index: ident: TableIndex,
+        $location_ident: ident: Location $(,)?
+    ) $body:block) => {
+        #[no_mangle]
+        extern "C" fn trap_table_size(
+            table_size: i32,
+            table_index: i32,
+            funct_index: i64,
+            instr_index: i64,
+        ) -> i32 {
+            let $table_size = WasmValue::I32(table_size);
+            let $table_index = TableIndex(table_index);
+            let $location_ident = Location::new(funct_index, instr_index);
+            let new_table_size: WasmValue = $body;
+            new_table_size.as_i32()
+        }
+    };
+    (table_grow (
+        $grow_size: ident: WasmValue,
+        $table_index: ident: TableIndex,
+        $location_ident: ident: Location $(,)?
+    ) $body:block) => {
+        #[no_mangle]
+        extern "C" fn trap_table_grow(
+            grow_size: i32,
+            table_index: i32,
+            funct_index: i64,
+            instr_index: i64,
+        ) -> i32 {
+            let $grow_size = WasmValue::I32(grow_size);
+            let $table_index = TableIndex(table_index);
+            let $location_ident = Location::new(funct_index, instr_index);
+            let new_grow_size: WasmValue = $body;
+            new_grow_size.as_i32()
+        }
+    };
+    (table_fill (
+        $index: ident: WasmValue,
+        $fill_size: ident: WasmValue,
+        $table_index: ident: TableIndex,
+        $location_ident: ident: Location $(,)?
+    ) $body:block) => {
+        #[no_mangle]
+        extern "C" fn trap_table_fill(
+            index: i32,
+            fill_size: i32,
+            table_index: i32,
+            funct_index: i64,
+            instr_index: i64,
+        ) -> i32 {
+            let $table_index = TableIndex(table_index);
+            let $index = WasmValue::I32(index);
+            let $fill_size = WasmValue::I32(fill_size);
+            let $location_ident = Location::new(funct_index, instr_index);
+            let new_index: WasmValue = $body;
+            new_index.as_i32()
+        }
+    };
+    (table_copy (
+        $dst_element_index: ident: ElementIndex,
+        $src_element_index: ident: ElementIndex,
+        $copy_size: ident: WasmValue,
+        $dst_table_index: ident: TableIndex,
+        $src_table_index: ident: TableIndex,
+        $location_ident: ident: Location $(,)?
+    ) $body:block) => {
+
+        static mut RETURN_DST: i32 = 0;
+        static mut RETURN_SRC: i32 = 0;
+        static mut RETURN_SIZE: i32 = 0;
+
+        #[no_mangle]
+        extern "C" fn trap_table_copy(
+            dst_element_index: i32,
+            src_element_index: i32,
+            copy_size: i32,
+            dst_table_index: i32,
+            src_table_index: i32,
+            funct_index: i64,
+            instr_index: i64,
+        ) {
+            let $dst_table_index = TableIndex(dst_table_index);
+            let $src_table_index = TableIndex(src_table_index);
+            let $dst_element_index = ElementIndex(dst_element_index);
+            let $src_element_index = ElementIndex(src_element_index);
+            let $copy_size = WasmValue::I32(copy_size);
+            let $location_ident = Location::new(funct_index, instr_index);
+            let (new_dst, new_src, new_size): (ElementIndex, ElementIndex, WasmValue) = $body;
+            let (new_dst, new_src, new_size) = (new_dst.value(), new_src.value(), new_size.as_i32());
+            unsafe {
+                RETURN_DST = new_dst;
+                RETURN_SRC = new_src;
+                RETURN_SIZE = new_size;
+            }
+        }
+
+        #[no_mangle]
+        extern "C" fn trap_table_copy_get_dst() -> i32 {
+            unsafe { RETURN_DST }
+        }
+
+        #[no_mangle]
+        extern "C" fn trap_table_copy_get_src() -> i32 {
+            unsafe { RETURN_SRC }
+        }
+
+        #[no_mangle]
+        extern "C" fn trap_table_copy_get_size() -> i32 {
+            unsafe { RETURN_SIZE }
+        }
+    };
+    (table_init (
+        $destination_table_offset: ident: WasmValue,
+        $source_element_offset: ident: WasmValue,
+        $init_size: ident: WasmValue,
+        $table_index: ident: TableIndex,
+        $element_index: ident: ElementIndex,
+        $location_ident: ident: Location $(,)?
+    ) $body:block) => {
+        static mut RETURN_DESTINATION_TABLE_OFFSET: i32 = 0;
+        static mut RETURN_SOURCE_ELEMENT_OFFSET: i32 = 0;
+        static mut RETURN_INIT_SIZE: i32 = 0;
+        #[no_mangle]
+        extern "C" fn trap_table_init(
+            destination_table_offset: i32,
+            source_element_offset: i32,
+            init_size: i32,
+            table_index: i32,
+            element_index: i32,
+            funct_index: i64,
+            instr_index: i64,
+        ) {
+            let $table_index = TableIndex(table_index);
+            let $element_index = ElementIndex(element_index);
+            let $destination_table_offset = WasmValue::I32(destination_table_offset);
+            let $source_element_offset = WasmValue::I32(source_element_offset);
+            let $init_size = WasmValue::I32(init_size);
+            let $location_ident = Location::new(funct_index, instr_index);
+            let (
+                new_destination_table_offset,
+                new_source_element_offset,
+                new_init_size
+            ): (WasmValue, WasmValue, WasmValue) = $body;
+            let (
+                new_destination_table_offset,
+                new_source_element_offset,
+                new_init_size
+            ) = (
+                new_destination_table_offset.as_i32(),
+                new_source_element_offset.as_i32(),
+                new_init_size.as_i32()
+            );
+            unsafe {
+                RETURN_DESTINATION_TABLE_OFFSET = new_destination_table_offset;
+                RETURN_SOURCE_ELEMENT_OFFSET = new_source_element_offset;
+                RETURN_INIT_SIZE = new_init_size;
+            }
+        }
+
+        #[no_mangle]
+        extern "C" fn trap_table_init_get_destination_table_offset() -> i32 {
+            unsafe { RETURN_DESTINATION_TABLE_OFFSET }
+        }
+
+        #[no_mangle]
+        extern "C" fn trap_table_init_get_source_element_offset() -> i32 {
+            unsafe { RETURN_SOURCE_ELEMENT_OFFSET }
+        }
+
+        #[no_mangle]
+        extern "C" fn trap_table_init_get_size() -> i32 {
+            unsafe { RETURN_INIT_SIZE }
+        }
+    };
+    (elem_drop (
+        $element_index: ident: ElementIndex,
+        $location_ident: ident: Location $(,)?
+    ) $body:block) => {
+        #[no_mangle]
+        extern "C" fn trap_elem_drop(
+            element_index: i32,
+            funct_index: i64,
+            instr_index: i64,
+        ) {
+            let $element_index = ElementIndex(element_index);
+            let $location_ident = Location::new(funct_index, instr_index);
+            $body;
+        }
+    };
+
     // General pattern to allow multiple advices in a single `advice! {...}`
     ($(
         $($advice_keyword:ident)+ ($($formal_arg:ident : $formal_type:ident),* $(,)?) $body:block

@@ -166,8 +166,8 @@ mod tests {
             JoinPoints::default()
         )
     }
-    #[test]
 
+    #[test]
     fn test_debug() {
         let joinpoints = get_joinpoints(
             r#"

@@ -315,7 +315,7 @@ impl TryFrom<(&Module, &Function, &Code, &Idx<Function>)> for Body {
                         entered_type: EnteredType::Block,
                     });
                     body_stack.push(current_body.clone());
-                    current_body = Vec::new();
+                    current_body.clear();
                 }
                 wasabi_wasm::Instr::Loop(type_) => {
                     entered_stack.push(Entered {
@@ -325,7 +325,7 @@ impl TryFrom<(&Module, &Function, &Code, &Idx<Function>)> for Body {
                         entered_type: EnteredType::Loop,
                     });
                     body_stack.push(current_body.clone());
-                    current_body = Vec::new();
+                    current_body.clear();
                 }
                 wasabi_wasm::Instr::If(type_) => {
                     entered_stack.push(Entered {
@@ -335,7 +335,7 @@ impl TryFrom<(&Module, &Function, &Code, &Idx<Function>)> for Body {
                         entered_type: EnteredType::IfStart,
                     });
                     body_stack.push(current_body.clone());
-                    current_body = Vec::new();
+                    current_body.clear();
                 }
                 wasabi_wasm::Instr::Else => match entered_stack.pop() {
                     Some(Entered {
@@ -351,7 +351,7 @@ impl TryFrom<(&Module, &Function, &Code, &Idx<Function>)> for Body {
                             type_,
                             entered_type: EnteredType::IfThenElse(then_body),
                         });
-                        current_body = Vec::new();
+                        current_body.clear();
                     }
                     _ => return Err(LowToHighError::IfDidNotPrecedeElse),
                 },

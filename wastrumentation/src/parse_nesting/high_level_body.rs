@@ -160,17 +160,17 @@ impl TryFrom<LowLevelBody> for Body {
                 wasabi_wasm::Instr::Block(type_) => {
                     entered_stack.push(Entered::Block(*type_));
                     body_stack.push(current_body.clone());
-                    current_body = Vec::new();
+                    current_body.clear();
                 }
                 wasabi_wasm::Instr::Loop(type_) => {
                     entered_stack.push(Entered::Loop(*type_));
                     body_stack.push(current_body.clone());
-                    current_body = Vec::new();
+                    current_body.clear();
                 }
                 wasabi_wasm::Instr::If(type_) => {
                     entered_stack.push(Entered::IfStart(*type_));
                     body_stack.push(current_body.clone());
-                    current_body = Vec::new();
+                    current_body.clear();
                 }
                 wasabi_wasm::Instr::Else => match entered_stack.pop() {
                     Some(Entered::IfStart(type_)) => {
@@ -179,7 +179,7 @@ impl TryFrom<LowLevelBody> for Body {
                             type_,
                             then_body: Body(then_body),
                         });
-                        current_body = Vec::new();
+                        current_body.clear();
                     }
                     _ => return Err(LowToHighError::IfDidNotPrecedeElse),
                 },
