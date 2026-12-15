@@ -358,8 +358,8 @@ advice! { table_fill (
 }
 
 advice! { table_copy (
-        dst_element_index: WasmValue,
-        src_element_index: WasmValue,
+        dst_element_index: ElementIndex,
+        src_element_index: ElementIndex,
         copy_size: WasmValue,
         dst_table_index: TableIndex,
         src_table_index: TableIndex,

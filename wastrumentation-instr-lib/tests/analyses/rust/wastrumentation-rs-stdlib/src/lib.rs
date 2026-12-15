@@ -1577,8 +1577,8 @@ macro_rules! advice {
         }
     };
     (table_copy (
-        $dst_element_index: ident: WasmValue,
-        $src_element_index: ident: WasmValue,
+        $dst_element_index: ident: ElementIndex,
+        $src_element_index: ident: ElementIndex,
         $copy_size: ident: WasmValue,
         $dst_table_index: ident: TableIndex,
         $src_table_index: ident: TableIndex,
@@ -1601,12 +1601,12 @@ macro_rules! advice {
         ) {
             let $dst_table_index = TableIndex(dst_table_index);
             let $src_table_index = TableIndex(src_table_index);
-            let $dst_element_index = WasmValue::I32(dst_element_index);
-            let $src_element_index = WasmValue::I32(src_element_index);
+            let $dst_element_index = ElementIndex(dst_element_index);
+            let $src_element_index = ElementIndex(src_element_index);
             let $copy_size = WasmValue::I32(copy_size);
             let $location_ident = Location::new(funct_index, instr_index);
-            let (new_dst, new_src, new_size): (WasmValue, WasmValue, WasmValue) = $body;
-            let (new_dst, new_src, new_size) = (new_dst.as_i32(), new_src.as_i32(), new_size.as_i32());
+            let (new_dst, new_src, new_size): (ElementIndex, ElementIndex, WasmValue) = $body;
+            let (new_dst, new_src, new_size) = (new_dst.value(), new_src.value(), new_size.as_i32());
             unsafe {
                 RETURN_DST = new_dst;
                 RETURN_SRC = new_src;
