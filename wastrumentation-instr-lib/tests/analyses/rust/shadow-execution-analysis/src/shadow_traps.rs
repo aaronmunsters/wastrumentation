@@ -41,7 +41,7 @@ extern "Rust" {
     pub(crate) fn select(path_continuation: &PathContinuation, location: &Location) -> ();
 
     pub(crate) fn call_indirect_pre(
-        target_func: &FunctionTableIndex,
+        target_func: &TableIndex,
         _func_table_ident: &FunctionTable,
         location: &Location,
     ) -> ();
@@ -121,4 +121,62 @@ extern "Rust" {
     ) -> ();
 
     pub(crate) fn loop_post(location: &Location) -> ();
+
+    pub(crate) fn ref_func(func_index: &WasmValue, location: &Location) -> ();
+
+    pub(crate) fn ref_null(location: &Location) -> ();
+
+    pub(crate) fn ref_is_null(res: &WasmValue, location: &Location) -> ();
+
+    pub(crate) fn table_set(
+        element_index: &ElementIndex,
+        table_index: &TableIndex,
+        location: &Location,
+    ) -> ();
+
+    pub(crate) fn table_get(
+        element_index: &ElementIndex,
+        table_index: &TableIndex,
+        location: &Location,
+    ) -> ();
+
+    pub(crate) fn table_size(
+        table_size: &WasmValue,
+        table_index: &TableIndex,
+        location: &Location,
+    ) -> ();
+
+    pub(crate) fn table_grow(
+        grow_size: &WasmValue,
+        table_index: &TableIndex,
+        location: &Location,
+    ) -> ();
+
+    pub(crate) fn table_fill(
+        index: &WasmValue,
+        fill_size: &WasmValue,
+        table_index: &TableIndex,
+        location: &Location,
+    ) -> ();
+
+    pub(crate) fn table_copy(
+        dst_element_index: &ElementIndex,
+        src_element_index: &ElementIndex,
+        copy_size: &WasmValue,
+        dst_table_index: &TableIndex,
+        src_table_index: &TableIndex,
+        location: &Location,
+    ) -> ();
+
+    pub(crate) fn table_init(
+        destination_table_offset: &WasmValue,
+        source_element_offset: &WasmValue,
+        init_size: &WasmValue,
+        table_index: &TableIndex,
+        element_index: &ElementIndex,
+        location: &Location,
+    ) -> ();
+
+    pub(crate) fn elem_drop(element_index: &ElementIndex, location: &Location) -> ();
+
 }

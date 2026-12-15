@@ -181,7 +181,7 @@ advice! { apply (function: WasmFunction, args: MutDynArgs, ress: MutDynResults) 
             let mut values: Vec<WasmValue> = (0..n).map(|_| shadow_stack.pop_value_from_stack()).collect();
             // 5. Assert: due to validation, the frame `F` is now on the top of the stack.
             let StackEntry::Frame(top_of_stack_frame) = shadow_stack.top_of_stack() else {
-                panic!();
+                core::panic!();
             };
             debug_assert!(top_of_stack_frame.function_index() == function_index);
             // 6. Pop the frame from the stack.
@@ -429,7 +429,7 @@ advice! { select (path_continuation: PathContinuation, _location: Location) {
 }
 
 advice! { call_indirect pre (
-        target_func: FunctionTableIndex,
+        target_func: TableIndex,
         _func_table_ident: FunctionTable,
         _location: Location,
     ) {
@@ -438,7 +438,7 @@ advice! { call_indirect pre (
 
         SHADOW_STACK.with_borrow_mut(|shadow_stack| {
 
-            let FunctionTableIndex(i) = target_func;
+            let TableIndex(i) = target_func;
 
             // https://webassembly.github.io/spec/core/exec/instructions.html#xref-syntax-instructions-syntax-instr-control-mathsf-call-indirect-x-y
             // 01. Let `F` be the current frame.
@@ -609,7 +609,7 @@ advice! { return_ (_location: Location) {
             }
             //  7. Assert: the top of the stack is the frame {F}.
             let StackEntry::Frame(top_of_stack_frame) = shadow_stack.top_of_stack() else {
-                panic!();
+                core::panic!();
             };
             debug_assert!(top_of_stack_frame.function_index() == f_identifier);
             //  8. Pop the frame from the stack.
@@ -995,11 +995,178 @@ advice! { loop_ pre (
 }
 
 advice! { loop_ post (_location: Location) {
-
         unsafe { shadow_traps::loop_post(&_location) };
 
         SHADOW_STACK.with_borrow_mut(|shadow_stack|{
             exit_instr_with_label(shadow_stack);
         });
+    }
+}
+
+advice! { ref_func (
+        func_index: WasmValue,
+        location: Location,
+    ) {
+        unsafe { shadow_traps::ref_func(&func_index, &location) };
+
+        // TODO: The shadow implementation could perhaps be implemented.
+        let _ = func_index;
+        let _ = location;
+    }
+}
+
+advice! { ref_null (
+        location: Location,
+    ) {
+        unsafe { shadow_traps::ref_null(&location) };
+
+        // TODO: The shadow implementation could perhaps be implemented.
+        let _ = location;
+    }
+}
+
+advice! { ref_is_null (
+        res: WasmValue,
+        location: Location,
+    ) {
+        unsafe { shadow_traps::ref_is_null(&res, &location) };
+
+        // TODO: The shadow implementation could perhaps be implemented.
+        let _ = location;
+        res
+    }
+}
+
+advice! { table_set (
+    element_index: ElementIndex,
+    table_index: TableIndex,
+    location: Location,
+    ) {
+        unsafe { shadow_traps::table_set(&element_index, &table_index, &location) };
+
+        // TODO: The shadow implementation could perhaps be implemented.
+        let _ = table_index;
+        let _ = location;
+        element_index
+    }
+}
+
+advice! { table_get (
+        element_index: ElementIndex,
+        table_index: TableIndex,
+        location: Location,
+    ) {
+        unsafe { shadow_traps::table_get(&element_index, &table_index, &location) };
+
+        // TODO: The shadow implementation could perhaps be implemented.
+        let _ = table_index;
+        let _ = location;
+        element_index
+    }
+}
+
+advice! { table_size (
+        table_size: WasmValue,
+        table_index: TableIndex,
+        location: Location,
+    ) {
+        unsafe { shadow_traps::table_size(&table_size, &table_index, &location) };
+
+        // TODO: The shadow implementation could perhaps be implemented.
+        let _ = table_index;
+        let _ = location;
+        table_size
+    }
+}
+
+advice! { table_grow (
+        grow_size: WasmValue,
+        table_index: TableIndex,
+        location: Location,
+    ) {
+        unsafe { shadow_traps::table_grow(&grow_size, &table_index, &location) };
+
+        // TODO: The shadow implementation could perhaps be implemented.
+        let _ = table_index;
+        let _ = location;
+        grow_size
+    }
+}
+
+advice! { table_fill (
+        index: WasmValue,
+        fill_size: WasmValue,
+        table_index: TableIndex,
+        location: Location,
+    ) {
+        unsafe { shadow_traps::table_fill(&index, &fill_size, &table_index, &location) };
+
+        // TODO: The shadow implementation could perhaps be implemented.
+        let _ = fill_size;
+        let _ = table_index;
+        let _ = location;
+        index
+    }
+}
+
+advice! { table_copy (
+        dst_element_index: ElementIndex,
+        src_element_index: ElementIndex,
+        copy_size: WasmValue,
+        dst_table_index: TableIndex,
+        src_table_index: TableIndex,
+        location: Location,
+    ) {
+        unsafe { shadow_traps::table_copy(
+            &dst_element_index,
+            &src_element_index,
+            &copy_size,
+            &dst_table_index,
+            &src_table_index,
+            &location,
+        ) };
+
+        // TODO: The shadow implementation could perhaps be implemented.
+        let _ = dst_table_index;
+        let _ = src_table_index;
+        let _ = location;
+        (dst_element_index, src_element_index, copy_size)
+    }
+}
+
+advice! { table_init (
+        destination_table_offset: WasmValue,
+        source_element_offset: WasmValue,
+        init_size: WasmValue,
+        table_index: TableIndex,
+        element_index: ElementIndex,
+        location: Location,
+    ) {
+        unsafe { shadow_traps::table_init(
+            &destination_table_offset,
+            &source_element_offset,
+            &init_size,
+            &table_index,
+            &element_index,
+            &location,
+        ) };
+
+        // TODO: The shadow implementation could perhaps be implemented.
+        let _ = table_index;
+        let _ = element_index;
+        let _ = location;
+        (destination_table_offset, source_element_offset, init_size)
+    }
+}
+
+advice! { elem_drop (
+        element_index: ElementIndex,
+        location: Location,
+    ) {
+        unsafe { shadow_traps::elem_drop(&element_index, &location) };
+
+        // TODO: The shadow implementation could perhaps be implemented.
+        let _ = element_index;
+        let _ = location;
     }
 }

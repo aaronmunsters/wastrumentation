@@ -97,7 +97,7 @@ pub fn select(path_continuation: &PathContinuation, location: &Location) -> () {
 
 #[no_mangle]
 pub fn call_indirect_pre(
-    target_func: &FunctionTableIndex,
+    target_func: &TableIndex,
     _func_table_ident: &FunctionTable,
     location: &Location,
 ) -> () {
@@ -283,6 +283,115 @@ pub fn loop_pre(
 
 #[no_mangle]
 pub fn loop_post(location: &Location) -> () {
+    let _ = location;
+    /* <TEMPLATE> */
+}
+
+#[no_mangle]
+pub fn ref_func(func_index: &WasmValue, location: &Location) {
+    let _ = func_index;
+    let _ = location;
+    /* <TEMPLATE> */
+}
+
+#[no_mangle]
+pub fn ref_null(location: &Location) {
+    let _ = location;
+    /* <TEMPLATE> */
+}
+
+#[no_mangle]
+pub fn ref_is_null(res: &WasmValue, location: &Location) {
+    let _ = res;
+    let _ = location;
+    /* <TEMPLATE> */
+}
+
+#[no_mangle]
+pub fn table_set(element_index: &WasmValue, table_index: &TableIndex, location: &Location) {
+    let _ = element_index;
+    let _ = table_index;
+    let _ = location;
+    /* <TEMPLATE> */
+}
+
+#[no_mangle]
+pub fn table_get(element_index: &WasmValue, table_index: &TableIndex, location: &Location) {
+    let _ = element_index;
+    let _ = table_index;
+    let _ = location;
+    /* <TEMPLATE> */
+}
+
+#[no_mangle]
+pub fn table_size(table_size: &WasmValue, table_index: &TableIndex, location: &Location) {
+    let _ = table_size;
+    let _ = table_index;
+    let _ = location;
+    /* <TEMPLATE> */
+}
+
+#[no_mangle]
+pub fn table_grow(grow_size: &WasmValue, table_index: &TableIndex, location: &Location) {
+    let _ = grow_size;
+    let _ = table_index;
+    let _ = location;
+    /* <TEMPLATE> */
+}
+
+#[no_mangle]
+pub fn table_fill(
+    index: &WasmValue,
+    fill_size: &WasmValue,
+    table_index: &TableIndex,
+    location: &Location,
+) {
+    let _ = index;
+    let _ = fill_size;
+    let _ = table_index;
+    let _ = location;
+    /* <TEMPLATE> */
+}
+
+#[no_mangle]
+pub fn table_copy(
+    dst_element_index: &WasmValue,
+    src_element_index: &WasmValue,
+    copy_size: &WasmValue,
+    dst_table_index: &TableIndex,
+    src_table_index: &TableIndex,
+    location: &Location,
+) {
+    let _ = dst_element_index;
+    let _ = src_element_index;
+    let _ = copy_size;
+    let _ = dst_table_index;
+    let _ = src_table_index;
+    let _ = location;
+    /* <TEMPLATE> */
+}
+
+#[no_mangle]
+pub fn table_init(
+    destination_table_offset: &WasmValue,
+    source_element_offset: &WasmValue,
+    init_size: &WasmValue,
+    table_index: &TableIndex,
+    element_index: &ElementIndex,
+    location: &Location,
+) {
+    let _ = destination_table_offset;
+    let _ = source_element_offset;
+    let _ = init_size;
+    let _ = table_index;
+    let _ = element_index;
+    let _ = location;
+    /* <TEMPLATE> */
+}
+
+#[no_mangle]
+pub fn elem_drop(element_index: &ElementIndex, location: &Location) {
+    let _ = element_index;
     let _ = location;
     /* <TEMPLATE> */
 }
