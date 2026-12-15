@@ -102,7 +102,7 @@ advice! { call post (
 }
 
 advice! { call_indirect pre (
-        target_func: FunctionTableIndex,
+        target_func: TableIndex,
         func_table_ident: FunctionTable,
         location: Location,
     ) {
@@ -307,8 +307,8 @@ advice! { ref_is_null (
 }
 
 advice! { table_set (
-    element_index: WasmValue,
-    table_index: FunctionTableIndex,
+    element_index: ElementIndex,
+    table_index: TableIndex,
     location: Location,
     ) {
         println!("[ANALYSIS:] table_set @ {table_index:#?}[{element_index:#?}], location: {location:?}");
@@ -317,8 +317,8 @@ advice! { table_set (
 }
 
 advice! { table_get (
-        element_index: WasmValue,
-        table_index: FunctionTableIndex,
+        element_index: ElementIndex,
+        table_index: TableIndex,
         location: Location,
     ) {
         println!("[ANALYSIS:] table_get @ {table_index:#?}[{element_index:#?}], location: {location:?}");
@@ -328,7 +328,7 @@ advice! { table_get (
 
 advice! { table_size (
         table_size: WasmValue,
-        table_index: FunctionTableIndex,
+        table_index: TableIndex,
         location: Location,
     ) {
         println!("[ANALYSIS:] table_size {table_size:#?} @ {table_index:#?}, location: {location:?}");
@@ -338,7 +338,7 @@ advice! { table_size (
 
 advice! { table_grow (
         grow_size: WasmValue,
-        table_index: FunctionTableIndex,
+        table_index: TableIndex,
         location: Location,
     ) {
         println!("[ANALYSIS:] table_grow {grow_size:#?} @ {table_index:#?}, location: {location:?}");
@@ -349,7 +349,7 @@ advice! { table_grow (
 advice! { table_fill (
         index: WasmValue,
         fill_size: WasmValue,
-        table_index: FunctionTableIndex,
+        table_index: TableIndex,
         location: Location,
     ) {
         println!("[ANALYSIS:] table_fill starting at {index:#?} with size {fill_size:#?} @ {table_index:#?}, location: {location:?}");
@@ -361,8 +361,8 @@ advice! { table_copy (
         dst_element_index: WasmValue,
         src_element_index: WasmValue,
         copy_size: WasmValue,
-        dst_table_index: FunctionTableIndex,
-        src_table_index: FunctionTableIndex,
+        dst_table_index: TableIndex,
+        src_table_index: TableIndex,
         location: Location,
     ) {
         println!("[ANALYSIS:] table_copy {copy_size:#?} elements from {src_table_index:#?}[{src_element_index:#?}] to {dst_table_index:#?}[{dst_element_index:#?}], location: {location:?}");
@@ -374,7 +374,7 @@ advice! { table_init (
         destination_table_offset: WasmValue,
         source_element_offset: WasmValue,
         init_size: WasmValue,
-        table_index: FunctionTableIndex,
+        table_index: TableIndex,
         element_index: ElementIndex,
         location: Location,
     ) {
