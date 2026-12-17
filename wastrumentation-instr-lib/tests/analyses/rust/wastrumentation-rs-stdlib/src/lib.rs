@@ -100,7 +100,7 @@ pub struct Location {
 }
 
 impl Location {
-    pub fn new(instr_index: i64, funct_index: i64) -> Self {
+    pub fn new(funct_index: i64, instr_index: i64) -> Self {
         Self {
             instr_index,
             funct_index,
