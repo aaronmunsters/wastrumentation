@@ -1,3 +1,5 @@
+use std::println;
+
 use super::TransformationStrategy;
 use crate::parse_nesting::{
     BodyInner, HighLevelBody, HighLevelInstr as Instr, TypedHighLevelInstr,
@@ -39,30 +41,36 @@ impl TransformationStrategy for Target {
 
 fn transform(body: &BodyInner, target: Target, module: &mut Module) -> BodyInner {
     let mut result = Vec::new();
-    let global_ref_store = module.add_global(
-        ValType::Ref(RefType::FuncRef),
-        Mutability::Mut,
-        vec![
-            wasabi_wasm::Instr::RefNull(RefType::FuncRef),
-            wasabi_wasm::Instr::End,
-        ]
-        .into_iter()
-        .enumerate()
-        .map(|(idx, instr)| (instr, idx))
-        .collect(),
-    );
-    let global_i32_store = module.add_global(
-        ValType::I32,
-        Mutability::Mut,
-        vec![
-            wasabi_wasm::Instr::Const(Val::I32(0)),
-            wasabi_wasm::Instr::End,
-        ]
-        .into_iter()
-        .enumerate()
-        .map(|(idx, instr)| (instr, idx))
-        .collect(),
-    );
+
+    let get_global_ref_store = |module: &mut Module| {
+        module.add_global(
+            ValType::Ref(RefType::FuncRef),
+            Mutability::Mut,
+            vec![
+                wasabi_wasm::Instr::RefNull(RefType::FuncRef),
+                wasabi_wasm::Instr::End,
+            ]
+            .into_iter()
+            .enumerate()
+            .map(|(idx, instr)| (instr, idx))
+            .collect(),
+        )
+    };
+
+    let get_global_i32_store = |module: &mut Module| {
+        module.add_global(
+            ValType::I32,
+            Mutability::Mut,
+            vec![
+                wasabi_wasm::Instr::Const(Val::I32(0)),
+                wasabi_wasm::Instr::End,
+            ]
+            .into_iter()
+            .enumerate()
+            .map(|(idx, instr)| (instr, idx))
+            .collect(),
+        )
+    };
 
     for typed_instr @ TypedHighLevelInstr { instr, .. } in body {
         if typed_instr.is_uninstrumented() {
@@ -120,6 +128,7 @@ fn transform(body: &BodyInner, target: Target, module: &mut Module) -> BodyInner
 
                 // table.set x: [i, ref] -> []
                 (Target::TableSet(trap_idx), Instr::TableSet(table_idx)) => {
+                    let global_ref_store = get_global_ref_store(module);
                     result.extend_from_slice(&[
                         // Stack: [i:I32, ref]
                         // temporarily store ref in global ref store
@@ -176,6 +185,9 @@ fn transform(body: &BodyInner, target: Target, module: &mut Module) -> BodyInner
 
                 // table.fill x: [i, val, n] -> []
                 (Target::TableFill(trap_idx), Instr::TableFill(table_idx)) => {
+                    let global_i32_store = get_global_i32_store(module);
+                    let global_ref_store = get_global_ref_store(module);
+
                     result.extend_from_slice(&[
                         // Stack: [i:I32, val, n:I32]
                         typed_instr.instrument_with(Instr::Global(GlobalOp::Set, global_i32_store)),
